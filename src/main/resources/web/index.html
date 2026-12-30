@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Glance · 服务器数据分析</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">G</div>
+        <div>
+          <div class="brand-name">Glance</div>
+          <div class="brand-sub" id="server-name">加载中…</div>
+        </div>
+      </div>
+      <nav class="nav" id="nav-tabs">
+        <button class="nav-item active" data-tab="overview"><span>◎</span> 总览</button>
+        <button class="nav-item" data-tab="players"><span>◉</span> 玩家档案</button>
+        <button class="nav-item" data-tab="retention"><span>◈</span> 留存与时段</button>
+        <button class="nav-item" data-tab="performance"><span>⚡</span> 性能与区域</button>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="platform-chip" id="platform-badge">Paper / Folia</div>
+        <div class="version-note" id="version-note">v1.0.0</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 class="page-title" id="page-title">服务器总览</h1>
+          <span class="live-pill" id="live-toggle" title="点击切换自动刷新">
+            <span class="pulse-dot"></span>
+            <span id="live-label">实时 5s</span>
+          </span>
+        </div>
+        <div class="topbar-right">
+          <div class="segmented" id="range-selector">
+            <button data-range="6h">6时</button>
+            <button data-range="24h" class="active">24时</button>
+            <button data-range="7d">7天</button>
+            <button data-range="30d">30天</button>
+          </div>
+          <button class="btn btn-ghost" id="btn-event" hidden>+ 标注事件</button>
+          <button class="btn btn-ghost" id="btn-theme" title="切换亮暗主题">◐</button>
+          <button class="btn btn-primary" id="btn-auth">管理员登录</button>
+        </div>
+      </header>
+
+      <div class="notice-banner" id="auth-gate" hidden>
+        <div>
+          <strong>当前面板已开启隐私保护模式</strong>
+          <p>请使用管理员密码登录，或在游戏内执行 <code>/glance web</code> 获取一次性免密链接。</p>
+        </div>
+        <button class="btn btn-primary" id="btn-gate-login">立即登录</button>
+      </div>
+
+      <!-- 1. 总览页 -->
+      <section class="tab-view active" id="view-overview">
+        <div class="kpi-grid" id="overview-kpis"></div>
+        <div class="card compact-card">
+          <div class="card-head">
+            <div style="display:flex;align-items:center;gap:8px">
+              <h2>当前在线玩家</h2>
+              <span class="badge badge-online" id="online-chips-count">0 人</span>
+            </div>
+            <span class="muted">点击玩家直达档案详情</span>
+          </div>
+          <div id="overview-online-chips" class="online-chips"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>在线人数与事件标注趋势</h2>
+              <p class="muted">鼠标悬停查看时间点详情，竖虚线代表服主标注的活动或更新节点</p>
+            </div>
+            <div class="legend-inline">
+              <span class="dot cyan"></span>在线人数
+              <span class="dot indigo"></span>事件节点
+            </div>
+          </div>
+          <div class="chart-box" id="chart-online"></div>
+        </div>
+        <div class="two-col">
+          <div class="card">
+            <div class="card-head">
+              <h2 id="hotspot-card-title">热点区域 / 世界负载</h2>
+              <span class="muted" id="hotspot-sub">按 MSPT 降序</span>
+            </div>
+            <div id="overview-hotspots" class="stack-list"></div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <h2>近期告警与事件标注</h2>
+              <span class="muted">异常自动打点</span>
+            </div>
+            <div id="overview-feed" class="stack-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 玩家页 -->
+      <section class="tab-view" id="view-players">
+        <div class="card">
+          <div class="toolbar">
+            <input type="search" id="player-search" class="input" placeholder="搜索玩家名称…">
+            <div class="pill-group" id="player-filters">
+              <button class="pill active" data-filter="all">全部 <span id="cnt-all">0</span></button>
+              <button class="pill" data-filter="online">在线 <span id="cnt-online">0</span></button>
+              <button class="pill" data-filter="active">活跃 <span id="cnt-active">0</span></button>
+              <button class="pill" data-filter="new">新玩家 <span id="cnt-new">0</span></button>
+              <button class="pill" data-filter="inactive">沉默流失 <span id="cnt-inactive">0</span></button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead id="players-thead">
+                <tr>
+                  <th class="sortable" data-sort="name">玩家 <span class="sort-icon">↕</span></th>
+                  <th class="sortable" data-sort="tier">活跃等级 <span class="sort-icon">↕</span></th>
+                  <th class="sortable" data-sort="play_time">总游玩时长 <span class="sort-icon">↕</span></th>
+                  <th class="sortable" data-sort="afk_ratio">挂机占比 <span class="sort-icon">↕</span></th>
+                  <th class="sortable" data-sort="sessions">登录次数 <span class="sort-icon">↕</span></th>
+                  <th class="sortable" data-sort="world">所在世界 <span class="sort-icon">↕</span></th>
+                  <th class="sortable active" data-sort="last_seen">最近活跃 <span class="sort-icon">↓</span></th>
+                </tr>
+              </thead>
+              <tbody id="players-tbody"></tbody>
+            </table>
+          </div>
+          <div class="pagination" id="players-pagination"></div>
+        </div>
+      </section>
+
+      <!-- 3. 留存与时段页 -->
+      <section class="tab-view" id="view-retention">
+        <div class="toolbar-inline">
+          <div class="segmented" id="retention-window">
+            <button data-days="7">近 7 天</button>
+            <button data-days="14" class="active">近 14 天</button>
+            <button data-days="30">近 30 天</button>
+          </div>
+        </div>
+        <div class="kpi-grid" id="retention-kpis"></div>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>7 × 24 全服活跃时段热力图</h2>
+              <p class="muted">横轴为一天 24 小时，纵轴为周一至周日，颜色越亮表示进服越集中</p>
+            </div>
+          </div>
+          <div id="chart-heatmap" class="heatmap-box"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>每日独立活跃与新增玩家</h2>
+              <p class="muted">冷热汇总表永久保留，适合长期对比版本与活动拉新效果</p>
+            </div>
+            <div class="legend-inline">
+              <span class="dot cyan"></span>独立活跃
+              <span class="dot emerald"></span>新增玩家
+            </div>
+          </div>
+          <div class="chart-box" id="chart-daily"></div>
+        </div>
+      </section>
+
+      <!-- 4. 性能与区域页 -->
+      <section class="tab-view" id="view-performance">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>TPS、MSPT 与热点区域耗时曲线</h2>
+              <p class="muted">左轴为 MSPT（红虚线为 50ms 警戒线），右轴为 TPS（0~20）</p>
+            </div>
+            <div class="legend-inline">
+              <span class="dot emerald"></span>TPS (右轴)
+              <span class="dot amber"></span>整体 MSPT (ms)
+              <span class="dot cyan"></span>最忙区域 MSPT (ms)
+            </div>
+          </div>
+          <div class="chart-box" id="chart-perf"></div>
+        </div>
+        <div class="two-col">
+          <div class="card">
+            <div class="card-head">
+              <h2>活跃区域 / 世界详情</h2>
+              <span class="muted">实时采样</span>
+            </div>
+            <div id="perf-hotspots" class="stack-list"></div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <h2>卡顿与掉线潮告警记录</h2>
+              <span class="muted">最近 30 条</span>
+            </div>
+            <div id="perf-alerts" class="stack-list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 玩家详情抽屉 -->
+  <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+  <aside class="drawer" id="player-drawer" hidden>
+    <div class="drawer-head">
+      <div>
+        <h2 id="drawer-name">玩家详情</h2>
+        <div class="muted" id="drawer-meta"></div>
+      </div>
+      <button class="btn btn-ghost" id="drawer-close">✕</button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
+
+  <!-- 登录弹窗 -->
+  <div class="modal-backdrop" id="login-modal" hidden>
+    <div class="modal">
+      <h3>管理员登录</h3>
+      <p class="muted">输入 <code>config.yml</code> 中的管理密码，或在游戏内执行 <code>/glance web</code> 免密打开。</p>
+      <form id="login-form">
+        <input type="password" id="login-password" class="input" placeholder="管理员密码 / Token" required>
+        <div class="form-error" id="login-error"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" data-close-modal>取消</button>
+          <button type="submit" class="btn btn-primary">登录</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 标注事件弹窗 -->
+  <div class="modal-backdrop" id="event-modal" hidden>
+    <div class="modal">
+      <h3>标注服务器事件</h3>
+      <p class="muted">事件将显示在趋势图时间轴上，方便对比活动或版本更新前后的数据变化。</p>
+      <form id="event-form">
+        <input type="text" id="event-title" class="input" placeholder="事件标题（例如：周末双倍活动）" maxlength="64" required>
+        <select id="event-category" class="input">
+          <option value="活动">活动</option>
+          <option value="更新">版本更新</option>
+          <option value="维护">维护调整</option>
+          <option value="推广">宣传推广</option>
+        </select>
+        <input type="text" id="event-note" class="input" placeholder="备注说明（可选）" maxlength="160">
+        <div class="form-error" id="event-error"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" data-close-modal>取消</button>
+          <button type="submit" class="btn btn-primary">保存标注</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/charts.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

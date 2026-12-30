@@ -1,0 +1,32 @@
+name: Glance
+version: '${version}'
+main: ym.glance.GlancePlugin
+api-version: '1.21'
+folia-supported: true
+authors:
+  - ymxc
+description: '面向 Paper 与 Folia 的轻量现代服务器与玩家数据分析插件'
+softdepend:
+  - PlaceholderAPI
+libraries:
+  - 'com.zaxxer:HikariCP:7.0.2'
+  - 'org.xerial:sqlite-jdbc:3.50.3.0'
+  - 'com.mysql:mysql-connector-j:9.2.0'
+  - 'org.mariadb.jdbc:mariadb-java-client:3.5.6'
+
+commands:
+  glance:
+    description: '查看服务器与玩家统计，或管理 Glance 数据面板'
+    usage: '/glance <status|me|player|web|mark|import-plan|reload|help>'
+    aliases:
+      - 'gl'
+
+permissions:
+  glance.use:
+    description: '玩家基础入口：查看服务器概览与个人在线统计'
+    default: true
+  glance.admin:
+    description: '管理员入口：生成面板免密链接、查询他人档案、添加事件标注与重载配置'
+    default: op
+    children:
+      glance.use: true

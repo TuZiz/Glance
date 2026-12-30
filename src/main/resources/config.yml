@@ -1,0 +1,91 @@
+# Glance 服务器数据分析配置
+# schema-version 用于自动迁移校验，请勿随意修改
+schema-version: 1
+
+# 服务器展示信息
+server:
+  # 在网页端与游戏内显示的服务器名称
+  name: '我的生存服'
+  # 时区（例如 Asia/Shanghai、UTC）
+  timezone: 'Asia/Shanghai'
+
+# 数据库配置：默认 SQLite 开箱即用，人数较多时可切换 mysql 或 mariadb
+storage:
+  # 可选值：sqlite、mysql、mariadb
+  type: 'sqlite'
+  # SQLite 数据库文件名（位于插件数据目录下）
+  sqlite-file: 'glance.db'
+  mysql:
+    host: '127.0.0.1'
+    port: 3306
+    database: 'glance'
+    username: 'root'
+    password: ''
+    use-ssl: false
+    # 连接池最大连接数（建议 4-10）
+    max-pool-size: 6
+    # 表前缀
+    table-prefix: 'glance_'
+
+# 内置 Web 数据面板配置
+web:
+  enabled: true
+  # 监听地址：默认 127.0.0.1 仅允许服务器本机访问；如需公网直连再改为 0.0.0.0
+  bind-host: '127.0.0.1'
+  # 监听端口（1024-65535，默认 8810 避开 Plan 的 8804）
+  port: 8810
+  # 外部访问地址（用于 /glance web 显示链接；留空则自动使用 http://127.0.0.1:端口）
+  public-url: ''
+  # 是否信任反向代理的 X-Forwarded-For / X-Forwarded-Proto 请求头
+  trust-proxy-headers: true
+  # 是否开启登录鉴权：默认 false（仅本机访问时无需登录即可使用全部功能）；对外开放时建议设为 true
+  auth-enabled: false
+  # 公开只读模式（仅在 auth-enabled 为 true 时生效）：true 时未登录可只读，登录后可管理事件与查看 IP 关联
+  public-read: true
+  # 管理员登录密码（仅在 auth-enabled 为 true 时生效；留空将自动生成随机令牌）
+  admin-password: ''
+  # 登录会话有效期（小时，范围 1-720）
+  session-hours: 168
+  # 游戏内 /glance web 一次性免密链接有效期（秒，范围 30-1800）
+  magic-link-ttl-seconds: 300
+
+# 采样、AFK 与告警配置
+sampling:
+  # 性能采样间隔（秒，范围 5-300，默认 30 秒）
+  sample-interval-seconds: 30
+  # 在线会话心跳落盘间隔（秒，范围 30-600，默认 60 秒）
+  session-flush-seconds: 60
+  # 玩家无移动/聊天/交互超过该秒数视为挂机（秒，范围 60-3600）
+  afk-threshold-seconds: 300
+  # 单次 MSPT 超过该毫秒数时记录卡顿告警（毫秒，范围 20-500）
+  spike-mspt-threshold: 55.0
+  # 1 分钟内同时离线人数占比告警阈值（最低离线人数）
+  disconnect-wave-min-players: 5
+  # 1 分钟内离线人数占当时在线人数的比例阈值（0.1-1.0）
+  disconnect-wave-ratio: 0.45
+
+# 冷热数据留存与自动清理策略（防止数据库无限膨胀）
+retention:
+  # 原始性能采样点保留天数（范围 3-180，默认 30 天）
+  raw-samples-days: 30
+  # 原始会话明细保留天数（范围 7-365，默认 90 天；玩家汇总与每日统计永久保留）
+  raw-sessions-days: 90
+  # 告警记录保留天数（范围 7-365，默认 30 天）
+  alerts-days: 30
+  # 是否保存玩家 IP 哈希用于小号关联（仅存加盐 SHA-256，不保存明文 IP）
+  track-ip-hash: true
+
+# 自定义 PlaceholderAPI 玩家指标（仅在安装 PlaceholderAPI 时生效）
+# 无需编写任何插件扩展，直接配置要展示在玩家详情页的 PAPI 变量即可
+custom-metrics:
+  enabled: true
+  # 刷新在线玩家 PAPI 指标的间隔（秒，范围 30-600）
+  refresh-seconds: 120
+  # 键为指标 ID，label 为网页显示名，placeholder 为 PAPI 占位符
+  fields:
+    balance:
+      label: '持有余额'
+      placeholder: '%vault_eco_balance_formatted%'
+    group:
+      label: '当前权限组'
+      placeholder: '%luckperms_primary_group_name%'

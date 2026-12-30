@@ -1,0 +1,64 @@
+# Glance 简体中文语言文件
+# 仅使用 MiniMessage RGB 十六进制颜色，不使用传统颜色码
+schema-version: 1
+
+prefix: '<gradient:#38BDF8:#818CF8><bold>Glance</bold></gradient> <#475569>│</#475569> '
+
+no-permission: '<#FB7185>✖</#FB7185> <#E2E8F0>你没有权限执行该操作。</#E2E8F0>'
+only-player: '<#FB7185>✖</#FB7185> <#E2E8F0>该子命令仅限游戏内玩家使用。</#E2E8F0>'
+unknown-subcommand: '<#FBBF24>!</#FBBF24> <#E2E8F0>未知子命令，输入 <#38BDF8>/glance help</#38BDF8> 查看全部用法。</#E2E8F0>'
+player-not-found: '<#FB7185>✖</#FB7185> <#E2E8F0>未找到玩家 <#38BDF8><player></#38BDF8> 的统计记录。</#E2E8F0>'
+loading-data: '<#94A3B8>正在读取统计数据，请稍候…</#94A3B8>'
+reload-success: '<#34D399>✓</#34D399> <#E2E8F0>配置、语言与 Web 面板已重载完成。</#E2E8F0>'
+reload-failed: '<#FB7185>✖</#FB7185> <#E2E8F0>重载失败：<#FDA4AF><reason></#FDA4AF>，已保留原配置运行。</#E2E8F0>'
+
+web:
+  disabled: '<#FBBF24>!</#FBBF24> <#E2E8F0>Web 面板未启用，请在 <#94A3B8>config.yml</#94A3B8> 中将 <#38BDF8>web.enabled</#38BDF8> 设为开启。</#E2E8F0>'
+  direct-link:
+    - '<#38BDF8>✦</#38BDF8> <#E2E8F0>Glance 本机面板已就绪（当前免登录模式，仅限服务器本机打开）：</#E2E8F0>'
+    - '  <url_link>'
+  magic-link:
+    - '<#38BDF8>✦</#38BDF8> <#E2E8F0>已生成管理员一次性免密登录链接（<#FBBF24><ttl> 秒</#FBBF24> 内有效，使用一次后自动失效）：</#E2E8F0>'
+    - '  <url_link>'
+
+mark:
+  usage: '<#FBBF24>!</#FBBF24> <#E2E8F0>用法：<#38BDF8>/glance mark <事件标题> [备注说明]</#38BDF8></#E2E8F0>'
+  created: '<#34D399>✓</#34D399> <#E2E8F0>已标注事件 <#38BDF8><title></#38BDF8>，可在网页趋势图中对比前后数据。</#E2E8F0>'
+  failed: '<#FB7185>✖</#FB7185> <#E2E8F0>事件标注保存失败，请查看控制台日志。</#E2E8F0>'
+
+import-plan:
+  started: '<#38BDF8>✦</#38BDF8> <#E2E8F0>正在后台从 <#38BDF8><path></#38BDF8> 导入 Plan 历史数据，请稍候…</#E2E8F0>'
+  running: '<#FBBF24>!</#FBBF24> <#E2E8F0>已有 Plan 导入任务正在执行中，请等待完成。</#E2E8F0>'
+  up-to-date: '<#34D399>✓</#34D399> <#E2E8F0>Plan 历史数据已是最新，本次无新增需要导入的记录。</#E2E8F0>'
+  success:
+    - '<#34D399>✓</#34D399> <#E2E8F0>Plan 历史数据导入完成（耗时 <#38BDF8><ms> ms</#38BDF8>）：</#E2E8F0>'
+    - '  <#94A3B8>合并玩家</#94A3B8> <#38BDF8><players></#38BDF8> <#64748B>·</#64748B> <#94A3B8>导入会话</#94A3B8> <#E2E8F0><sessions></#E2E8F0> <#64748B>·</#64748B> <#94A3B8>曲线采样</#94A3B8> <#E2E8F0><samples></#E2E8F0> <#64748B>·</#64748B> <#94A3B8>汇总天数</#94A3B8> <#E2E8F0><days> 天</#E2E8F0>'
+  failed: '<#FB7185>✖</#FB7185> <#E2E8F0>Plan 数据导入失败：<#FDA4AF><reason></#FDA4AF></#E2E8F0>'
+
+status:
+  header: '<#38BDF8>✦</#38BDF8> <gradient:#38BDF8:#818CF8><bold><server></bold></gradient> <#94A3B8>实时状态（<platform>）</#94A3B8>'
+  lines:
+    - '  <#94A3B8>当前在线</#94A3B8> <#38BDF8><online></#38BDF8> <#64748B>·</#64748B> <#94A3B8>今日峰值</#94A3B8> <#E2E8F0><peak></#E2E8F0> <#64748B>·</#64748B> <#94A3B8>累计玩家</#94A3B8> <#E2E8F0><total_players></#E2E8F0>'
+    - '  <#94A3B8>运行健康</#94A3B8> <#34D399>TPS <tps></#34D399> <#64748B>·</#64748B> <#94A3B8>MSPT</#94A3B8> <#E2E8F0><mspt> ms</#E2E8F0> <#64748B>·</#64748B> <#94A3B8>内存</#94A3B8> <#E2E8F0><heap_used>/<heap_max> MB</#E2E8F0>'
+    - '  <#94A3B8>热点负载</#94A3B8> <#E2E8F0><hotspot></#E2E8F0>'
+    - '  <#94A3B8>近 7 日留存</#94A3B8> <#E2E8F0>次日 <d1>%</#E2E8F0> <#64748B>·</#64748B> <#E2E8F0>7 日 <d7>%</#E2E8F0> <#64748B>·</#64748B> <#94A3B8>面板</#94A3B8> <#38BDF8><web_status></#38BDF8>'
+
+player-card:
+  header: '<#38BDF8>✦</#38BDF8> <#E2E8F0>玩家档案</#E2E8F0> <#475569>│</#475569> <#38BDF8><bold><name></bold></#38BDF8> <#94A3B8>(<state>)</#94A3B8>'
+  lines:
+    - '  <#94A3B8>总游玩</#94A3B8> <#E2E8F0><play_time></#E2E8F0> <#64748B>·</#64748B> <#94A3B8>挂机占比</#94A3B8> <#E2E8F0><afk_ratio>%</#E2E8F0> <#64748B>·</#64748B> <#94A3B8>登录次数</#94A3B8> <#E2E8F0><sessions> 次</#E2E8F0>'
+    - '  <#94A3B8>首次进服</#94A3B8> <#E2E8F0><first_seen></#E2E8F0> <#64748B>·</#64748B> <#94A3B8>最近活跃</#94A3B8> <#E2E8F0><last_seen></#E2E8F0>'
+    - '  <#94A3B8>所在世界</#94A3B8> <#E2E8F0><world></#E2E8F0> <#64748B>·</#64748B> <#94A3B8>活跃等级</#94A3B8> <#34D399><activity_tier></#34D399>'
+  alt-line: '  <#94A3B8>同 IP 关联</#94A3B8> <#FBBF24><alts></#FBBF24>'
+
+help:
+  user:
+    - '<#38BDF8>✦</#38BDF8> <gradient:#38BDF8:#818CF8><bold>Glance</bold></gradient> <#94A3B8>指令帮助</#94A3B8>'
+    - '  <#38BDF8>/glance status</#38BDF8> <#64748B>—</#64748B> <#E2E8F0>查看服务器实时状态与留存摘要</#E2E8F0>'
+    - '  <#38BDF8>/glance me</#38BDF8> <#64748B>—</#64748B> <#E2E8F0>查看个人在线时长与活跃档案</#E2E8F0>'
+  admin:
+    - '  <#818CF8>/glance player <玩家名></#818CF8> <#64748B>—</#64748B> <#E2E8F0>查询指定玩家档案与关联提示</#E2E8F0>'
+    - '  <#818CF8>/glance web</#818CF8> <#64748B>—</#64748B> <#E2E8F0>生成管理员一次性免密登录链接</#E2E8F0>'
+    - '  <#818CF8>/glance mark <标题> [备注]</#818CF8> <#64748B>—</#64748B> <#E2E8F0>在趋势图上标注活动或更新节点</#E2E8F0>'
+    - '  <#818CF8>/glance import-plan</#818CF8> <#64748B>—</#64748B> <#E2E8F0>从 Plan 数据库增量导入历史玩家与曲线</#E2E8F0>'
+    - '  <#818CF8>/glance reload</#818CF8> <#64748B>—</#64748B> <#E2E8F0>重载配置文件、语言与 Web 面板</#E2E8F0>'
